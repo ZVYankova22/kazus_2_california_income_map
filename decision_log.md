@@ -481,18 +481,17 @@ Verification:
 - Phase 5 - Model Evaluation: completed.
 - Phase 6 - Deployment: pending.
 
-### Next Steps
+## 07.12.2026 - Model Export and Deployment Preparation
 
-- Export the final model using export_for_web.
-- Save preprocessing parameters.
-- Verify exported model predictions.
-- Implement the web application.
-- Integrate an interactive California map.
-- Implement input validation and preprocessing.
-- Implement median income prediction.
-- Implement what-if scenarios.
-- Display prediction uncertainty and model limitations.
-- Create the About the Model section.
-- Publish the web application.
-- Complete the repository documentation.
-- Prepare the final presentation.
+- Successfully exported the final MLP model.
+- Saved the trained model in Keras and TensorFlow SavedModel formats.
+- Maximum prediction difference between the original model and SavedModel: 0.0.
+- Successfully converted the SavedModel to TensorFlow.js Graph Model format.
+- Generated model.json, group1-shard1of1.bin and preprocessing.json.
+- Generated a ZIP archive containing the exported model.
+- TensorFlow deprecation warnings did not prevent successful export.
+- Selected client-side inference using TensorFlow.js.
+- Selected HTML, CSS and JavaScript for the web application.
+- Selected Leaflet and OpenStreetMap for interactive geographical visualization.
+- Selected the docs directory for GitHub Pages deployment.
+- Browser-based prediction verification remains pending.

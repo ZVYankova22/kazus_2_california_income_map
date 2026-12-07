@@ -230,3 +230,8 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .env
+
+
+# Generated training artifacts
+/california_income_map/
+/california_income_map.zip

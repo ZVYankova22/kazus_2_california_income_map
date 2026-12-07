@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>California Income Map</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script defer
+            src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script defer
+            src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+
+    <script defer src="app.js"></script>
+</head>
+
+<body>
+
+<header>
+    <nav class="container navbar">
+        <a class="brand" href="#">California Income Map</a>
+
+        <div class="nav-links">
+            <a href="#predictor">Прогнозиране</a>
+            <a href="#scenarios">Сценарии</a>
+            <a href="#about">За модела</a>
+        </div>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="tag">Machine Learning · Social Policies</span>
+
+        <h1>Карта на доходите в Калифорния</h1>
+
+        <p>
+            Прогнозиране на медианния доход чрез
+            невронна мрежа, жилищни характеристики
+            и географско местоположение.
+        </p>
+
+        <div id="status" role="status">
+            Зареждане на модела...
+        </div>
+    </section>
+
+    <section class="metrics">
+        <article class="metric">
+            <span>Коефициент R²</span>
+            <strong id="metric-r2">—</strong>
+        </article>
+
+        <article class="metric">
+            <span>Средна абсолютна грешка</span>
+            <strong id="metric-mae">—</strong>
+        </article>
+
+        <article class="metric">
+            <span>RMSE</span>
+            <strong id="metric-rmse">—</strong>
+        </article>
+
+        <article class="metric">
+            <span>Обучаващи наблюдения</span>
+            <strong>14 448</strong>
+        </article>
+    </section>
+
+    <section id="predictor" class="dashboard">
+
+        <article class="panel">
+            <h2>Географско местоположение</h2>
+
+            <p class="muted">
+                Изберете местоположение чрез картата.
+            </p>
+
+            <div id="map"></div>
+
+            <p id="coordinates" class="coordinates"></p>
+        </article>
+
+        <article class="panel">
+            <h2>Характеристики на района</h2>
+
+            <form id="prediction-form">
+
+                <div class="form-grid">
+
+                    <label>
+                        Възраст на сградите (години)
+                        <input id="HouseAge" type="number"
+                               step="any" required>
+                    </label>
+
+                    <label>
+                        Среден брой стаи
+                        <input id="AveRooms" type="number"
+                               step="any" required>
+                    </label>
+
+                    <label>
+                        Среден брой спални
+                        <input id="AveBedrms" type="number"
+                               step="any" required>
+                    </label>
+
+                    <label>
+                        Население
+                        <input id="Population" type="number"
+                               step="1" required>
+                    </label>
+
+                    <label>
+                        Среден брой обитатели
+                        <input id="AveOccup" type="number"
+                               step="any" required>
+                    </label>
+
+                    <label>
+                        Стойност на жилищата (USD)
+                        <input id="MedHouseVal" type="number"
+                               step="any" required>
+                    </label>
+
+                    <label>
+                        Географска ширина
+                        <input id="Latitude" type="number"
+                               step="any" required>
+                    </label>
+
+                    <label>
+                        Географска дължина
+                        <input id="Longitude" type="number"
+                               step="any" required>
+                    </label>
+
+                </div>
+
+                <div class="actions">
+                    <button id="predict-btn" type="submit" disabled>
+                        Прогнозирай доход
+                    </button>
+
+                    <button id="reset-btn" type="button"
+                            class="secondary" disabled>
+                        Нулиране
+                    </button>
+                </div>
+
+            </form>
+
+            <p id="error-message" class="error" role="alert"></p>
+        </article>
+
+    </section>
+
+    <section class="panel result-panel">
+        <span class="muted">Прогнозиран медианен доход</span>
+
+        <div id="prediction" class="prediction">—</div>
+
+        <p id="uncertainty"></p>
+
+        <div class="notice">
+            Прогнозата е базирана на исторически данни
+            от 1990 г. и не представлява актуална оценка
+            на доходите.
+        </div>
+    </section>
+
+    <section id="scenarios" class="panel">
+
+        <h2>Сценарии „Какво ако“</h2>
+
+        <p class="muted">
+            Проверете как промяната на жилищните
+            характеристики влияе върху прогнозата.
+        </p>
+
+        <div class="scenario-grid">
+
+            <button data-scenario="gentrification" disabled>
+                Джентрификация
+            </button>
+
+            <button data-scenario="larger" disabled>
+                По-големи жилища
+            </button>
+
+            <button data-scenario="overcrowding" disabled>
+                Пренаселеност
+            </button>
+
+            <button data-scenario="decline" disabled>
+                Спад на цените
+            </button>
+
+            <button data-scenario="newer" disabled>
+                По-нови сгради
+            </button>
+
+        </div>
+
+        <div class="comparison">
+
+            <div>
+                <span>Базова прогноза</span>
+                <strong id="base-result">—</strong>
+            </div>
+
+            <div>
+                <span>Нова прогноза</span>
+                <strong id="scenario-result">—</strong>
+            </div>
+
+            <div>
+                <span>Промяна</span>
+                <strong id="scenario-change">—</strong>
+            </div>
+
+        </div>
+
+        <p id="scenario-description" class="muted"></p>
+
+        <div class="notice">
+            Сценариите показват статистически зависимости,
+            а не доказани причинно-следствени връзки.
+        </div>
+
+    </section>
+
+    <section id="about" class="panel">
+
+        <h2>За модела</h2>
+
+        <p>
+            Приложението използва многослойна невронна
+            мрежа, обучена върху California Housing Dataset.
+        </p>
+
+        <div class="about-grid">
+
+            <div>
+                <h3>Набор от данни</h3>
+
+                <ul>
+                    <li>20 640 наблюдения</li>
+                    <li>8 оригинални входни признака</li>
+                    <li>10 признака след обработка</li>
+                    <li>Данни от 1990 г.</li>
+                    <li>Разделяне: 70% / 15% / 15%</li>
+                </ul>
+            </div>
+
+            <div>
+                <h3>Архитектура C</h3>
+
+                <ul>
+                    <li>10 241 параметъра</li>
+                    <li>Оптимизатор Adam</li>
+                    <li>Loss: Mean Squared Error</li>
+                    <li>BatchNormalization</li>
+                    <li>Dropout: 0.1</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <h3>Архитектура на невронната мрежа</h3>
+
+        <div class="architecture">
+
+            <div>Input — 10 features</div>
+            <span>↓</span>
+
+            <div>Dense — 128 · ReLU</div>
+            <span>↓</span>
+
+            <div>BatchNormalization</div>
+            <span>↓</span>
+
+            <div>Dropout — 0.1</div>
+            <span>↓</span>
+
+            <div>Dense — 64 · ReLU</div>
+            <span>↓</span>
+
+            <div>Dropout — 0.1</div>
+            <span>↓</span>
+
+            <div class="output-layer">Output — 1 · Linear</div>
+
+        </div>
+
+        <h3>Обработка на данните</h3>
+
+        <p>
+            BedroomRatio и RoomsPerPerson се изчисляват
+            автоматично. Четири признака преминават през
+            логаритмична трансформация, след което всички
+            признаци се стандартизират.
+        </p>
+
+        <h3>Научна публикация</h3>
+
+        <p>
+            Gorishniy et al. (2021).
+            <a href="https://arxiv.org/abs/2106.11959"
+               target="_blank" rel="noopener noreferrer">
+                Revisiting Deep Learning Models for Tabular Data
+            </a>.
+        </p>
+
+        <h3>Проверка на модела</h3>
+
+        <p id="verification">
+            Очаква се автоматична проверка...
+        </p>
+
+        <h3>Ограничения</h3>
+
+        <p>
+            Моделът е предназначен за образователни и
+            аналитични цели. Не трябва да бъде използван
+            като единствено основание за разпределяне
+            на социални помощи.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <strong>California Income Map</strong>
+
+        <p>Жаклин Янкова и Стефан Радев</p>
+
+        <p>Machine Learning Project · 2026</p>
+    </div>
+</footer>
+
+</body>
+</html>
