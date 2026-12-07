@@ -1,62 +1,352 @@
 # Decision Log
 
-## 07.12.2026 - Project initialization
+## 07.12.2026 - Project Initialization
 
 - Development environment: PyCharm and Python.
 - Version control: Git.
 - Machine learning framework: TensorFlow/Keras.
+- Development and experimentation environment: Jupyter Notebook.
+- Project methodology: CRISP-DM.
+- The final product will be a web application for median income prediction.
 
 ## 07.12.2026 - Business Understanding
 
 - Task: Regression.
 - Target variable: MedInc.
-- Model type: MLP.
-- Success criterion: R² >= 0.70.
+- Model type: Multilayer Perceptron (MLP).
+- Success criterion: R² >= 0.70 on the test dataset.
+- Client: Regional social assistance agency.
+- The model will estimate median household income based on housing characteristics and geographical location.
 - The model will support, not replace, human decisions.
-
-## AI Assistance
-
-ChatGPT was used for project planning, environment
-configuration and drafting the business understanding phase.
-The generated content must be reviewed against the assignment.
+- Overestimating income may result in insufficient social assistance.
+- Underestimating income may result in inefficient resource allocation.
+- The dataset is limited to California and represents historical data from 1990.
 
 ## 07.12.2026 - Data Understanding
 
 - Dataset: California Housing.
 - Observations: 20640.
-- Input features: 8.
+- Original input features: 8.
 - Missing values: 0.
 - Duplicated rows: 0.
 - Strongest correlation with MedInc: MedHouseVal (0.6881).
-- Potential capped values: HouseAge and MedHouseVal.
+- Potential capped values: HouseAge, MedHouseVal and MedInc.
 - Extreme values were identified using the IQR method.
-- Additional geographical and correlation analyses
-  were performed.
-- Next step: Data Preparation and Feature Engineering.
+- Extreme observations were found in AveRooms, AveBedrms, AveOccup and Population.
+- Geographical and correlation analyses were performed.
+- Income distribution and relationships between features were investigated.
+- Geographical differences in median income were identified.
+- Nonlinear relationships motivated the selection of an MLP model.
 
 ## 07.12.2026 - Data Cleaning and Splitting
 
-- Capped values are retained because their true
-  values are unknown.
-- Extreme observations are retained.
-- Logarithmic transformations will be investigated
-  during feature engineering.
+- Capped values are retained because their true values are unknown.
+- Extreme observations are retained because they may represent real housing conditions.
+- Removing extreme observations could result in information loss.
+- Logarithmic transformations were selected as an alternative to removing outliers.
 - Target variable: MedInc.
 - Dataset split: 70% train, 15% validation, 15% test.
+- Training observations: 14448.
+- Validation observations: 3096.
+- Test observations: 3096.
 - Reproducibility ensured using SEED.
-- Preprocessing parameters will be fitted only
-  on the training data.
-
+- Preprocessing parameters are fitted only on the training data.
+- Validation data is used for model selection.
+- Test data is reserved for final evaluation.
+- Data leakage must be avoided.
 
 ## 07.12.2026 - Feature Engineering
 
 - Added BedroomRatio: AveBedrms / AveRooms.
 - Added RoomsPerPerson: AveRooms / AveOccup.
-- Applied log1p to Population, AveOccup,
-  AveRooms and AveBedrms.
-- Preserved original datasets for comparison.
-- Increased the number of candidate features
-  from 8 to 10.
-- The same formulas will be implemented in
-  the web application if selected.
-- Feature effectiveness is pending validation.
+- Applied log1p to Population, AveOccup, AveRooms and AveBedrms.
+- Logarithmic transformations reduce the influence of highly skewed distributions.
+- Protected division is used to avoid division by zero.
+- Preserved original datasets for experimental comparison.
+- Increased the number of candidate features from 8 to 10.
+- Geographical coordinates are retained as input features.
+- The original values of transformed features are used when calculating derived features.
+- The same formulas will be implemented in the web application.
+
+## 07.12.2026 - Feature Scaling
+
+- Selected StandardScaler for numerical input features.
+- Scaling parameters are calculated only from the training dataset.
+- Validation and test datasets are transformed using the training parameters.
+- Original and engineered feature sets are scaled separately for comparison.
+- The feature order must remain identical during training and deployment.
+- Preprocessing parameters are prepared for preprocessing.json.
+- Feature engineering and scaling will be performed outside the neural network.
+
+## 07.12.2026 - Feature Engineering Validation
+
+Compared the original and engineered feature sets using Ridge Regression.
+
+| Feature set | Features | MAE | RMSE | R² |
+|---|---:|---:|---:|---:|
+| Original features | 8 | 0.6348 | 0.9531 | 0.7359 |
+| Engineered features | 10 | 0.6220 | 0.9002 | 0.7643 |
+
+### Decision
+
+- Selected the engineered feature set containing 10 features.
+- RMSE decreased by approximately 5.55%.
+- R² increased from 0.7359 to 0.7643.
+- The experiment supports the use of logarithmic transformations and derived features.
+- Ridge Regression was used for feature comparison, not as the final model.
+- The original feature set was not selected for further MLP training.
+
+## 07.12.2026 - Naive Baseline
+
+- Implemented a naive regression baseline.
+- The baseline predicts the mean median income calculated from the training dataset.
+- Evaluated the baseline using MAE, RMSE and R².
+- The baseline provides a reference for evaluating neural network performance.
+- The final neural network should outperform the naive baseline.
+- A separate comparison on the test dataset will be performed during Phase 5.
+
+## 07.12.2026 - Model Architecture Design
+
+Three substantially different MLP architectures were selected for experimental comparison.
+
+### Architecture A - Shallow and Wide MLP
+
+- Input: 10 features.
+- Hidden layer: Dense 128 with ReLU.
+- Output layer: Dense 1 with linear activation.
+- Total parameters: 1537.
+- Expected advantages: small model size, simple architecture and fast inference.
+- Expected limitation: reduced ability to learn complex relationships compared with deeper architectures.
+
+### Architecture B - Deep and Narrow MLP
+
+- Input: 10 features.
+- Hidden layers: Dense 64, Dense 32 and Dense 16.
+- Hidden activation: ReLU.
+- Output layer: Dense 1 with linear activation.
+- Total parameters: 3329.
+- Expected advantage: improved learning of complex nonlinear relationships.
+- Expected limitation: additional architectural complexity.
+
+### Architecture C - Regularized MLP
+
+- Input: 10 features.
+- First hidden layer: Dense 128 with ReLU.
+- BatchNormalization layer.
+- Dropout layer with rate 0.1.
+- Second hidden layer: Dense 64 with ReLU.
+- Dropout layer with rate 0.1.
+- Output layer: Dense 1 with linear activation.
+- Total parameters: 10241.
+- Expected advantages: improved generalization and reduced overfitting.
+- Expected limitation: larger model size.
+
+## 07.12.2026 - Training Configuration
+
+- Optimizer: Adam.
+- Learning rate: 0.001.
+- Loss function: Mean Squared Error (MSE).
+- Evaluation metrics: MAE, RMSE and R².
+- Hidden layer activation: ReLU.
+- Output layer activation: Linear.
+- Maximum epochs: 150.
+- Batch size: 64.
+- EarlyStopping patience: 15.
+- EarlyStopping monitors validation loss.
+- Best validation weights are restored.
+- All architectures use the same training and validation datasets.
+- Random seeds are used to improve reproducibility.
+- All models are trained from scratch.
+- No pretrained models are used.
+
+## 07.12.2026 - Architecture Experiments
+
+The three architectures were trained and evaluated under comparable conditions.
+
+### Validation Results
+
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| A | 0.5586 | 0.7930 | 0.8171 |
+| B | 0.5653 | 0.7983 | 0.8147 |
+| C | 0.5642 | 0.7843 | 0.8211 |
+
+### Model Complexity and Performance
+
+| Model | Parameters | Size (KB) | Epochs | Training (s) | Latency (ms) |
+|---|---:|---:|---:|---:|---:|
+| A | 1537 | 38.8 | 150 | 34.8 | 39.33 |
+| B | 3329 | 69.1 | 64 | 16.5 | 37.13 |
+| C | 10241 | 153.2 | 45 | 13.9 | 37.55 |
+
+### Experimental Observations
+
+- Architecture A achieved the lowest MAE.
+- Architecture A has the smallest number of parameters and the smallest file size.
+- Architecture B did not improve prediction quality compared with Architecture A.
+- Increasing network depth does not necessarily improve performance.
+- Architecture B achieved the shortest measured inference time.
+- Architecture C achieved the lowest validation RMSE.
+- Architecture C achieved the highest validation R².
+- Architecture C completed training in the shortest measured time.
+- EarlyStopping reduced the number of training epochs for architectures B and C.
+- Training and inference times depend on the hardware and software environment.
+
+## 07.12.2026 - Final Architecture Selection
+
+- Selected Architecture C as the final model.
+- Primary selection criterion: lowest validation RMSE.
+- Secondary criteria: R², MAE, model size and inference latency.
+- Selected model validation RMSE: 0.7843.
+- Selected model validation MAE: 0.5642.
+- Selected model validation R²: 0.8211.
+- Architecture C is approximately four times larger than Architecture A.
+- The larger model size was accepted in exchange for improved RMSE.
+- Architecture A remains a suitable alternative for resource-constrained environments.
+- Architecture B was rejected because its additional depth did not improve prediction quality.
+- The final architecture was selected without using test data.
+- Achievement of the client's success criterion must be confirmed on the test dataset.
+
+## 07.12.2026 - Literature Review
+
+Selected scientific publication:
+
+Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021). Revisiting Deep Learning Models for Tabular Data. NeurIPS 2021.
+
+Reference: https://arxiv.org/abs/2106.11959
+
+- The publication investigates deep learning architectures for tabular data.
+- The compared architectures include MLP, ResNet and FT-Transformer.
+- California Housing is included in the experimental datasets.
+- The publication demonstrates that MLP models can provide competitive results on tabular data.
+- More complex architectures do not guarantee superior results on every dataset.
+- The publication predicts housing values, while our project predicts median household income.
+- Direct numerical comparison is not appropriate because the target variables differ.
+- Our project applies a similar experimental approach by comparing architectures under consistent conditions.
+- Regularization and validation-based model selection are used.
+- ResNet, FT-Transformer and hyperparameter optimization are possible directions for future research.
+
+## 07.12.2026 - Final Model Training
+
+- The final model uses Architecture C.
+- Input dimension: 10.
+- Output dimension: 1.
+- Total model parameters: 10241.
+- Trainable parameters: 9985.
+- Non-trainable parameters: 256.
+- Optimizer parameters are not included in the architecture parameter count.
+- The selected training configuration is retained.
+- EarlyStopping is used to restore the best validation weights.
+- The final model has been trained.
+- Final test evaluation remains pending.
+- Predictions will be converted to USD by multiplying MedInc by 10000.
+
+## 07.12.2026 - Architecture and Data Pipeline Visualization
+
+- Generated architecture descriptions from the Keras models.
+- Used model.summary() to inspect layer shapes and parameter counts.
+- Prepared Mermaid descriptions for architecture visualization.
+- Prepared a diagram describing the complete data pipeline.
+- The pipeline consists of raw input, input validation, feature engineering, logarithmic transformations, scaling, model prediction and conversion to USD.
+- The final architecture diagram will be included in the About the Model section of the web application.
+- PNG or SVG rendering must be verified before final submission.
+
+## 07.12.2026 - Problems and Troubleshooting
+
+### Undefined preprocessing variable
+
+- Problem: NameError for X_train_fe_scaled.
+- Cause: The required preprocessing variable was unavailable in the active notebook session.
+- Solution: Execute the preprocessing cells before the modeling cells.
+- Decision: Execute notebook cells sequentially to ensure all required variables are initialized.
+
+### Mermaid diagram syntax error
+
+- Problem: IncompleteInputError while defining the pipeline diagram.
+- Cause: An unclosed multiline Python string.
+- Solution: Close the multiline string correctly and add the Mermaid formatting separately.
+- Decision: Keep Mermaid diagram definitions separate from Markdown formatting.
+
+### Experiment execution order
+
+- Problem: Notebook execution order may produce missing variables or inconsistent displayed results.
+- Decision: Execute the complete notebook from beginning to end before final submission.
+
+### Performance measurement variability
+
+- Training and inference times changed between notebook executions.
+- The latest recorded experiment results are used in the documentation.
+- Performance measurements are dependent on the execution environment.
+- Browser inference latency will be measured separately during deployment.
+
+## 07.12.2026 - Planned Web Application Design
+
+- Product: Interactive California Income Map.
+- Target user: Social assistance agency analyst.
+- Primary device: Desktop or laptop computer.
+- Planned interface: Interactive map, numerical input fields and prediction results.
+- The user will select a geographical location and enter housing characteristics.
+- The application will calculate derived features automatically.
+- The application will apply the same preprocessing parameters as the trained model.
+- Predictions will be displayed in USD.
+- What-if scenarios will allow users to modify housing characteristics.
+- Prediction uncertainty will be displayed using an error estimate derived from model evaluation.
+- The uncertainty estimate must not be presented as a guaranteed confidence interval.
+- The About the Model section will describe the architecture, dataset and limitations.
+- The application must warn users against using predictions as the sole basis for social assistance decisions.
+- Final deployment and publication remain pending.
+
+## 07.12.2026 - AI Assistance and Transparency
+
+ChatGPT was used to assist with:
+
+- Project planning and task organization.
+- Python environment configuration.
+- Git workflow and commit message preparation.
+- Drafting Business Understanding documentation.
+- Data preprocessing and feature engineering suggestions.
+- Neural network architecture implementation.
+- Training and evaluation code preparation.
+- Debugging Python and Jupyter Notebook errors.
+- Architecture comparison and interpretation.
+- Scientific literature selection.
+- Mermaid diagram preparation.
+- Documentation and decision log preparation.
+
+Verification approach:
+
+- Execute generated code in the local development environment.
+- Compare generated code with the assignment requirements.
+- Inspect actual notebook outputs and experiment results.
+- Verify architecture parameters using model.summary().
+- Check preprocessing consistency between training and deployment.
+- Review generated explanations and scientific references.
+- Ensure all team members understand the implemented solution.
+- Do not report unverified or fabricated experimental results.
+
+## 07.12.2026 - Current Project Status
+
+- Phase 1 - Business Understanding: completed.
+- Phase 2 - Data Understanding: completed.
+- Phase 3 - Data Preparation: completed.
+- Phase 4 - Modeling: completed, subject to final diagram and documentation verification.
+- Phase 5 - Model Evaluation: pending.
+- Phase 6 - Deployment: pending.
+
+### Next Steps
+
+- Evaluate the final model on the held-out test dataset.
+- Calculate test MAE, RMSE and R².
+- Convert prediction errors to USD.
+- Compare the final model against the naive baseline.
+- Analyze actual versus predicted income.
+- Analyze residual distribution and geographical errors.
+- Investigate the observations with the largest prediction errors.
+- Formulate and verify a research hypothesis.
+- Evaluate at least five custom what-if scenarios.
+- Verify whether the client's success criterion is achieved.
+- Export the trained model and preprocessing configuration.
+- Implement and test the web application.
+- Publish the application.
+- Complete the project documentation.
+- Prepare the final presentation.
