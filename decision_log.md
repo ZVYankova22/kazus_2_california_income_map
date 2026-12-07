@@ -46,3 +46,17 @@ The generated content must be reviewed against the assignment.
 - Reproducibility ensured using SEED.
 - Preprocessing parameters will be fitted only
   on the training data.
+
+
+## 07.12.2026 - Feature Engineering
+
+- Added BedroomRatio: AveBedrms / AveRooms.
+- Added RoomsPerPerson: AveRooms / AveOccup.
+- Applied log1p to Population, AveOccup,
+  AveRooms and AveBedrms.
+- Preserved original datasets for comparison.
+- Increased the number of candidate features
+  from 8 to 10.
+- The same formulas will be implemented in
+  the web application if selected.
+- Feature effectiveness is pending validation.
