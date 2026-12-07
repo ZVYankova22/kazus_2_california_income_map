@@ -495,3 +495,25 @@ Verification:
 - Selected Leaflet and OpenStreetMap for interactive geographical visualization.
 - Selected the docs directory for GitHub Pages deployment.
 - Browser-based prediction verification remains pending.
+
+
+## Model integration - latest supplied export
+- Integrated matching graph, binary weights and preprocessing configuration from the latest export.
+- Latest export metrics: MAE USD 5671.71, RMSE USD 8198.08, R² 0.8177564.
+- Independently checked graph weights and three reference predictions with NumPy; browser verification remains pending.
+- Earlier notebook evaluation outputs refer to a different training run and must be reconciled before submission.
+
+
+## 07.12.2026 - Browser Inference Verification
+
+- Identified a prediction mismatch during TensorFlow.js inference.
+- Initial maximum prediction difference: 1.9110825061798096.
+- Switched the TensorFlow.js backend to CPU.
+- Replaced executeAsync() with execute() and explicitly selected the Identity output node.
+- Maximum preprocessing difference: 0.0000017408226092516244.
+- Final maximum prediction difference: 0.000002384185791015625.
+- All three reference test examples passed successfully.
+- Retained the original trained model and weights without retraining.
+- Selected CPU inference for reliable browser execution.
+- Confirmed numerical consistency between Python and JavaScript predictions.
+- Full functional testing remains pending.

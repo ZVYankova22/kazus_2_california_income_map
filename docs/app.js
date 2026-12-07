@@ -228,7 +228,7 @@ async function predictScaled(scaled) {
     let output;
 
     try {
-        output = await model.executeAsync(input);
+        output = model.execute(input, "Identity");
 
         const tensor = Array.isArray(output)
             ? output[0]
@@ -506,7 +506,10 @@ async function initialize() {
     try {
         initializeMap();
 
+        await tf.setBackend("cpu");
         await tf.ready();
+
+        console.log("TensorFlow backend:", tf.getBackend());
 
         const response = await fetch(
             "./model/preprocessing.json"
@@ -520,10 +523,6 @@ async function initialize() {
 
         config = await response.json();
 
-        model = await tf.loadGraphModel(
-            "./model/model.json"
-        );
-
         resetInputs();
 
         $("metric-r2").textContent =
@@ -535,6 +534,7 @@ async function initialize() {
         $("metric-rmse").textContent =
             currency(config.test_metrics.rmse_usd);
 
+        model = await tf.loadGraphModel("./model/model.json");
         const verified = await verifyModel();
 
         if (!verified) {
@@ -559,7 +559,7 @@ async function initialize() {
 
     } catch (error) {
         $("status").textContent =
-            "Грешка при зареждане на модела";
+            "Грешка при модела: " + error.message;
 
         $("status").className = "failed";
 
@@ -595,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const lat = Number($("Latitude").value);
             const lng = Number($("Longitude").value);
 
-            if (marker) {
+            if (marker && $("Latitude").value.trim() && $("Longitude").value.trim()) {
                 setCoordinates(lat, lng);
             }
         });
