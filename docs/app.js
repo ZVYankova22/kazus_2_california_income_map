@@ -100,6 +100,7 @@ function resetInputs() {
 
     $("error-message").textContent = "";
     $("prediction").textContent = "—";
+    $("uncertainty").textContent = "";
     $("base-result").textContent = "—";
     $("scenario-result").textContent = "—";
     $("scenario-change").textContent = "—";
@@ -291,6 +292,7 @@ async function handlePrediction(event) {
     } catch (error) {
         $("error-message").textContent = error.message;
         $("prediction").textContent = "—";
+        $("uncertainty").textContent = "";
         console.error(error);
 
     } finally {

@@ -1,0 +1,227 @@
+{
+  "target": "MedInc",
+  "raw_feature_names": [
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude",
+    "MedHouseVal"
+  ],
+  "feature_names": [
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude",
+    "MedHouseVal",
+    "BedroomRatio",
+    "RoomsPerPerson"
+  ],
+  "feature_order": [
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude",
+    "MedHouseVal",
+    "BedroomRatio",
+    "RoomsPerPerson"
+  ],
+  "input_shape": [
+    10
+  ],
+  "input_dtype": "float32",
+  "scaler": "StandardScaler",
+  "mean": [
+    28.575374603271484,
+    1.8298895359039307,
+    0.7326761484146118,
+    7.027836322784424,
+    1.3513914346694946,
+    35.65066909790039,
+    -119.58409881591797,
+    2.069239616394043,
+    0.21305277943611145,
+    1.9828985929489136
+  ],
+  "scale": [
+    12.613197326660156,
+    0.23305118083953857,
+    0.10642814636230469,
+    0.7366048097610474,
+    0.21263353526592255,
+    2.1356682777404785,
+    2.0028607845306396,
+    1.1574523448944092,
+    0.05835328996181488,
+    1.1575747728347778
+  ],
+  "log_features": {
+    "Population": "log1p",
+    "AveOccup": "log1p",
+    "AveRooms": "log1p",
+    "AveBedrms": "log1p"
+  },
+  "derived_features": {
+    "BedroomRatio": "AveBedrms / max(AveRooms, 1e-8)",
+    "RoomsPerPerson": "AveRooms / max(AveOccup, 1e-8)"
+  },
+  "outlier_policy": {
+    "capped_target_and_housing_values": "keep",
+    "population_occupancy_rooms": "log1p plus StandardScaler; no row removal",
+    "missing_and_duplicates": "remove before splitting"
+  },
+  "split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15,
+    "random_state": 42
+  },
+  "target_multiplier": 10000,
+  "test_metrics": {
+    "mae_usd": 5671.710009563802,
+    "rmse_usd": 8198.076679235146,
+    "r2": 0.8177564267098302
+  },
+  "default_values": {
+    "HouseAge": 29.0,
+    "AveRooms": 5.232422402159244,
+    "AveBedrms": 1.0494920585808583,
+    "Population": 1168.0,
+    "AveOccup": 2.8171468572691767,
+    "Latitude": 34.27,
+    "Longitude": -118.51,
+    "MedHouseVal": 1.793
+  },
+  "raw_feature_ranges": {
+    "HouseAge": {
+      "min": 1.0,
+      "max": 52.0
+    },
+    "AveRooms": {
+      "min": 0.8888888888888888,
+      "max": 141.9090909090909
+    },
+    "AveBedrms": {
+      "min": 0.3333333333333333,
+      "max": 25.636363636363637
+    },
+    "Population": {
+      "min": 3.0,
+      "max": 35682.0
+    },
+    "AveOccup": {
+      "min": 0.6923076923076923,
+      "max": 1243.3333333333333
+    },
+    "Latitude": {
+      "min": 32.55,
+      "max": 41.95
+    },
+    "Longitude": {
+      "min": -124.35,
+      "max": -114.31
+    },
+    "MedHouseVal": {
+      "min": 0.14999,
+      "max": 5.00001
+    }
+  },
+  "dataset_year": 1990,
+  "model_name": "Architecture C",
+  "model_parameters": 10241,
+  "raw_test_examples": [
+    {
+      "HouseAge": 30.0,
+      "AveRooms": 5.925531914893617,
+      "AveBedrms": 1.1312056737588652,
+      "Population": 966.0,
+      "AveOccup": 3.425531914893617,
+      "Latitude": 36.51,
+      "Longitude": -119.65,
+      "MedHouseVal": 1.0
+    },
+    {
+      "HouseAge": 18.0,
+      "AveRooms": 5.711722488038277,
+      "AveBedrms": 1.0598086124401913,
+      "Population": 1868.0,
+      "AveOccup": 2.2344497607655502,
+      "Latitude": 33.97,
+      "Longitude": -117.01,
+      "MedHouseVal": 1.188
+    },
+    {
+      "HouseAge": 29.0,
+      "AveRooms": 4.5898778359511345,
+      "AveBedrms": 1.0767888307155322,
+      "Population": 1071.0,
+      "AveOccup": 1.869109947643979,
+      "Latitude": 34.15,
+      "Longitude": -118.37,
+      "MedHouseVal": 3.761
+    }
+  ],
+  "output_shape": [
+    1
+  ],
+  "model_format": "graph model (model.json + .bin)",
+  "test_examples": {
+    "input": [
+      [
+        0.11294727772474289,
+        0.4519408345222473,
+        0.22561416029930115,
+        -0.2085757851600647,
+        0.6395934224128723,
+        0.4023708701133728,
+        -0.032901786267757416,
+        -0.9237871170043945,
+        -0.3795694410800934,
+        -0.21863381564617157
+      ],
+      [
+        -0.8384371995925903,
+        0.3173814117908478,
+        -0.09455294162034988,
+        0.6860156059265137,
+        -0.8349230885505676,
+        -0.7869524359703064,
+        1.285212755203247,
+        -0.7613614201545715,
+        -0.47131940722465515,
+        0.495269238948822
+      ],
+      [
+        0.033665236085653305,
+        -0.4674169719219208,
+        -0.01741359755396843,
+        -0.0686325654387474,
+        -1.3986016511917114,
+        -0.7026696801185608,
+        0.6061840057373047,
+        1.4616241455078125,
+        0.36926770210266113,
+        0.4083971679210663
+      ]
+    ],
+    "output": [
+      [
+        2.7041983604431152
+      ],
+      [
+        3.0476155281066895
+      ],
+      [
+        4.050650596618652
+      ]
+    ]
+  }
+}

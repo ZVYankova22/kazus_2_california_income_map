@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>California Income Map</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header>
+    <strong>California Income Map</strong>
+  </header>
+
+  <main>
+    <h1>Income Map</h1>
+
+    <section class="layout">
+      <div class="map-placeholder">Map placeholder</div>
+
+      <form>
+        <h2>Housing inputs</h2>
+        <label>House value <input type="number" placeholder="250000"></label>
+        <label>House age <input type="number" placeholder="25"></label>
+        <label>Average rooms <input type="number" placeholder="5.5"></label>
+        <label>Average bedrooms <input type="number" placeholder="1.1"></label>
+        <button type="button">Predict</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -232,6 +232,4 @@ __pycache__/
 .env
 
 
-# Generated training artifacts
-/california_income_map/
-/california_income_map.zip
+# Keep saved model and exported files tracked for evaluation and deployment.
