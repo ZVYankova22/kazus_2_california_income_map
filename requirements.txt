@@ -1,0 +1,10 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+tensorflow
+keras
+openpyxl
+pillow
+jupyter
+ipykernel
