@@ -333,20 +333,166 @@ Verification approach:
 - Phase 5 - Model Evaluation: pending.
 - Phase 6 - Deployment: pending.
 
+## 07.12.2026 - Final Model Evaluation
+
+- Evaluated the final MLP on 3096 held-out test observations.
+- Test MAE: 0.5718.
+- Test RMSE: 0.8416.
+- Test R²: 0.8080.
+- Test MAE in USD: 5718.00.
+- Test RMSE in USD: 8415.50.
+- Client success criterion: R² >= 0.70.
+- The success criterion was achieved.
+- No model parameters were modified using the test dataset.
+
+## 07.12.2026 - Baseline Comparison
+
+| Model | MAE (USD) | RMSE (USD) | R² |
+|---|---:|---:|---:|
+| Naive baseline | 14216.64 | 19203.74 | Approximately 0 |
+| Final MLP | 5718.00 | 8415.50 | 0.8080 |
+
+- RMSE improvement: 56.18%.
+- MAE improvement: approximately 59.78%.
+- The final MLP significantly outperformed the naive baseline.
+- Decision: Retain Architecture C for deployment.
+
+## 07.12.2026 - Residual Analysis
+
+- Residual definition: actual income minus predicted income.
+- Positive residuals indicate underestimation.
+- Negative residuals indicate overestimation.
+- Mean residual: 1640.77 USD.
+- Underestimated observations: 1891.
+- Overestimated observations: 1205.
+- Generated an actual versus predicted income plot.
+- Generated a residual distribution histogram.
+- Generated a geographical residual map.
+- Identified an overall tendency towards underestimation.
+
+## 07.12.2026 - Analysis of Largest Prediction Errors
+
+- Investigated the ten observations with the largest absolute prediction errors.
+- Maximum absolute error: 131175.99 USD.
+- Actual income of the worst observation: 16250 USD.
+- Predicted income: approximately 147425.99 USD.
+- Average occupancy of the worst observation: 63.75.
+- Compared median feature values of the worst ten observations with the complete test dataset.
+- Large errors were associated with some atypical housing and demographic characteristics.
+- The worst ten observations had higher median house values, more rooms and smaller median populations.
+- Additional geographical information would be required to identify specific neighborhood types.
+- Decision: Include visible uncertainty warnings in the web application.
+
+## 07.12.2026 - Research Question and Feature Importance
+
+Research question: Which input features have the greatest influence on the accuracy of the final model?
+
+Hypothesis: MedHouseVal will be among the most important features because of its strong correlation with MedInc.
+
+Method: Permutation Feature Importance with five repetitions per original input feature.
+
+| Feature | Increase in RMSE (USD) |
+|---|---:|
+| AveRooms | 18170.65 |
+| AveBedrms | 11263.21 |
+| MedHouseVal | 6501.60 |
+| Longitude | 2687.35 |
+| Latitude | 2601.97 |
+| HouseAge | 651.65 |
+| Population | 114.77 |
+| AveOccup | -8.22 |
+
+### Findings and Decisions
+
+- AveRooms was identified as the most influential feature.
+- AveBedrms was the second most influential feature.
+- MedHouseVal was the third most influential feature.
+- The initial hypothesis was partially confirmed.
+- Geographical coordinates contributed to model accuracy.
+- Derived features were recalculated after each permutation.
+- Feature importance may be affected by correlated features and unrealistic feature combinations.
+- The small negative importance of AveOccup may reflect random variation.
+- Decision: Retain all ten model input features.
+- The experiment was used for interpretation, not further model selection.
+- Feature importance does not establish causality.
+
+## 07.12.2026 - Custom What-if Scenarios
+
+- Created a synthetic baseline using median training feature values.
+- Baseline predicted income: 38067.32 USD.
+- Defined five scenarios before evaluating model predictions.
+
+| Scenario | Expected effect | Predicted income (USD) | Change |
+|---|---|---:|---:|
+| Gentrification | Increase | 48419.90 | +27.20% |
+| Larger houses | Increase | 51384.46 | +34.98% |
+| Overcrowding | Decrease | 38333.70 | +0.70% |
+| Housing price decline | Decrease | 26468.79 | -30.47% |
+| Newer buildings | Possible increase | 42331.40 | +11.20% |
+
+### Findings and Decisions
+
+- Four of the five scenarios matched the expected direction.
+- The overcrowding scenario did not confirm the initial expectation.
+- Increasing average occupancy produced a small increase instead of a decrease.
+- Housing value and room count changes produced substantial changes in predicted income.
+- The model demonstrated mostly reasonable behavior under the selected scenarios.
+- What-if predictions represent learned statistical relationships rather than causal effects.
+- Decision: Include interactive what-if functionality in the web application.
+
+## 07.12.2026 - Evaluation Limitations
+
+- The dataset represents historical conditions from 1990.
+- The model is geographically limited to California.
+- Extreme observations can produce large prediction errors.
+- A high R² does not guarantee accurate predictions for every neighborhood.
+- Test RMSE can be used as an approximate indication of typical prediction error.
+- RMSE must not be presented as a guaranteed prediction interval.
+- The model should support human analysis rather than automatically determine social assistance allocation.
+
+## 07.12.2026 - AI Assistance Update
+
+ChatGPT assisted with:
+
+- Error analysis implementation.
+- Interpretation of residuals.
+- Permutation Feature Importance implementation.
+- Custom what-if scenario design.
+- Baseline comparison.
+- Interpretation of actual experiment outputs.
+- Phase 5 documentation.
+- Decision log preparation.
+
+Verification:
+
+- All evaluation experiments were executed in the notebook.
+- Reported numerical results were obtained from the executed notebook cells.
+- Predictions were compared with actual test values.
+- Feature importance results were reviewed.
+- Scenario predictions were compared with predefined expectations.
+- Limitations and unexpected results were documented.
+
+## 07.12.2026 - Phase 5 Completion
+
+- Phase 1 - Business Understanding: completed.
+- Phase 2 - Data Understanding: completed.
+- Phase 3 - Data Preparation: completed.
+- Phase 4 - Modeling: completed, subject to final diagram verification.
+- Phase 5 - Model Evaluation: completed.
+- Phase 6 - Deployment: pending.
+
 ### Next Steps
 
-- Evaluate the final model on the held-out test dataset.
-- Calculate test MAE, RMSE and R².
-- Convert prediction errors to USD.
-- Compare the final model against the naive baseline.
-- Analyze actual versus predicted income.
-- Analyze residual distribution and geographical errors.
-- Investigate the observations with the largest prediction errors.
-- Formulate and verify a research hypothesis.
-- Evaluate at least five custom what-if scenarios.
-- Verify whether the client's success criterion is achieved.
-- Export the trained model and preprocessing configuration.
-- Implement and test the web application.
-- Publish the application.
-- Complete the project documentation.
+- Export the final model using export_for_web.
+- Save preprocessing parameters.
+- Verify exported model predictions.
+- Implement the web application.
+- Integrate an interactive California map.
+- Implement input validation and preprocessing.
+- Implement median income prediction.
+- Implement what-if scenarios.
+- Display prediction uncertainty and model limitations.
+- Create the About the Model section.
+- Publish the web application.
+- Complete the repository documentation.
 - Prepare the final presentation.
