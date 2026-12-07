@@ -19,3 +19,30 @@
 ChatGPT was used for project planning, environment
 configuration and drafting the business understanding phase.
 The generated content must be reviewed against the assignment.
+
+## 07.12.2026 - Data Understanding
+
+- Dataset: California Housing.
+- Observations: 20640.
+- Input features: 8.
+- Missing values: 0.
+- Duplicated rows: 0.
+- Strongest correlation with MedInc: MedHouseVal (0.6881).
+- Potential capped values: HouseAge and MedHouseVal.
+- Extreme values were identified using the IQR method.
+- Additional geographical and correlation analyses
+  were performed.
+- Next step: Data Preparation and Feature Engineering.
+
+## 07.12.2026 - Data Cleaning and Splitting
+
+- Capped values are retained because their true
+  values are unknown.
+- Extreme observations are retained.
+- Logarithmic transformations will be investigated
+  during feature engineering.
+- Target variable: MedInc.
+- Dataset split: 70% train, 15% validation, 15% test.
+- Reproducibility ensured using SEED.
+- Preprocessing parameters will be fitted only
+  on the training data.
