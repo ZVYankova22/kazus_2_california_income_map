@@ -316,6 +316,7 @@ Architecture C е избрана поради най-ниската
 - HTML5
 - CSS3
 - JavaScript
+- Flask
 - TensorFlow.js
 - Leaflet
 - OpenStreetMap
@@ -324,7 +325,7 @@ Architecture C е избрана поради най-ниската
 
 - Git
 - GitHub
-- GitHub Pages — планирано публикуване
+- Flask за локално стартиране; GitHub Pages може да публикува статичната директория `docs/`
 
 ---
 
@@ -334,6 +335,7 @@ Architecture C е избрана поради най-ниската
 CaliforniaIncomeMap/
 │
 ├── kazus_2_california_income_map.ipynb
+├── app.py
 ├── decision_log.md
 ├── requirements.txt
 ├── prepare_web.py
@@ -367,19 +369,25 @@ CaliforniaIncomeMap/
 ### 1. Подготовка на проекта
 
 Отворете главната директория на проекта
-в терминал.
+в терминал и инсталирайте зависимостите:
+
+```bash
+python -m pip install -r requirements.txt
+```
 
 ### 2. Стартиране на уеб приложението
 
 ```bash
-python -m http.server 8000 --directory docs
+python app.py
 ```
 
 Отворете в браузъра:
 
-**http://localhost:8000**
+**http://localhost:5000**
 
-Не е необходимо повторно обучение на модела.
+Flask обслужва интерфейса и статичните файлове; прогнозите
+продължават да се изчисляват в браузъра. Не е необходимо
+повторно обучение на модела.
 
 Необходима е интернет връзка за зареждане
 на външните библиотеки и картографските плочки.
